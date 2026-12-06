@@ -1,0 +1,13 @@
+[project]
+name = "jaldrishti-ml"
+version = "0.1.0"
+description = "JalDrishti groundwater prediction engine: potential, depth and borewell failure risk."
+requires-python = ">=3.11"
+
+[tool.setuptools.packages.find]
+include = ["jaldrishti_ml*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = ["ignore::DeprecationWarning"]

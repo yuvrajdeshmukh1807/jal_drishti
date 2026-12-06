@@ -1,0 +1,32 @@
+# A development database: PostgreSQL with PostGIS, on port 5433 so it cannot
+# collide with a PostgreSQL already installed on this machine.
+#
+#   set POSTGRES_PASSWORD in your shell first, then:
+#   docker compose up -d db
+#
+# Then in backend/.env:
+#   DATABASE_URL=postgresql+psycopg://jaldrishti:<password>@127.0.0.1:5433/jaldrishti
+#   TEST_DATABASE_URL=postgresql+psycopg://jaldrishti:<password>@127.0.0.1:5433/jaldrishti_test
+# and create the test database once:
+#   docker compose exec db createdb -U jaldrishti jaldrishti_test
+#   docker compose exec db psql -U jaldrishti -d jaldrishti_test -c "CREATE EXTENSION postgis"
+services:
+  db:
+    image: postgis/postgis:17-3.5
+    environment:
+      POSTGRES_USER: jaldrishti
+      POSTGRES_DB: jaldrishti
+      # No default on purpose: the container refuses to start without a password.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD before starting the database}
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - jaldrishti-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jaldrishti -d jaldrishti"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  jaldrishti-db:
