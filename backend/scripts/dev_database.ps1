@@ -33,8 +33,12 @@ $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 
 $PgMajor = '18'
-$PgBin = "C:\Program Files\PostgreSQL\$PgMajor\bin"
 $Root = Join-Path $env:LOCALAPPDATA 'jaldrishti-dev'
+$PgBin = "C:\Program Files\PostgreSQL\$PgMajor\bin"
+if (-not (Test-Path "$PgBin\pg_ctl.exe")) {
+  $LocalPgBin = Join-Path $Root 'pgsql\bin'
+  if (Test-Path "$LocalPgBin\pg_ctl.exe") { $PgBin = $LocalPgBin }
+}
 $Data = Join-Path $Root 'pgdata'
 $Log = Join-Path $Root 'postgres.log'
 $Port = 5433
@@ -93,7 +97,7 @@ switch ($Action) {
     # 1. PostGIS, from the PostGIS project's own download site, verified against its published checksum.
     if (-not (Test-Path "$Bundle\share\extension\postgis.control")) {
       $zip = Join-Path $Root "download\$BundleName.zip"
-      if (-not (Test-Path $zip)) { Invoke-WebRequest $BundleUrl -OutFile $zip -UserAgent 'Mozilla/5.0' }
+      if (-not (Test-Path $zip)) { Invoke-WebRequest $BundleUrl -OutFile $zip -UseBasicParsing -UserAgent 'Mozilla/5.0' }
       $published = (Invoke-WebRequest "$BundleUrl.md5" -UseBasicParsing -UserAgent 'Mozilla/5.0').Content
       if ($published -is [byte[]]) { $published = [Text.Encoding]::ASCII.GetString($published) }
       $expected = $published.Trim().Split()[0].ToLower()
